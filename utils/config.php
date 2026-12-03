@@ -26,3 +26,8 @@ if ($isLiveServer) {
 // ---- Auth ----
 define('TOKEN_EXPIRY_DAYS', 7);      // session token lifetime
 
+// ---- Agora RTC (Audio & Video Live) ----
+// Paste your Agora App ID & App Certificate from https://console.agora.io
+define('AGORA_APP_ID', getenv('AGORA_APP_ID') ?: 'YOUR_AGORA_APP_ID');
+define('AGORA_APP_CERTIFICATE', getenv('AGORA_APP_CERTIFICATE') ?: '');
+

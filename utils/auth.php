@@ -18,6 +18,20 @@ require_once __DIR__ . '/sequence.php';
 function get_request_token(): ?string
 {
     $header = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+
+    if ($header === '' && function_exists('apache_request_headers')) {
+        $reqHeaders = apache_request_headers();
+        foreach ($reqHeaders as $k => $v) {
+            if (strcasecmp($k, 'Authorization') === 0) {
+                $header = $v;
+                break;
+            }
+            if (strcasecmp($k, 'X-Auth-Token') === 0 && !empty($v)) {
+                return $v;
+            }
+        }
+    }
+
     if (preg_match('/Bearer\s+(\S+)/i', $header, $m)) {
         return $m[1];
     }

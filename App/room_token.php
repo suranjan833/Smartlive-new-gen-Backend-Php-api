@@ -18,6 +18,7 @@ require_once __DIR__ . '/../utils/db.php';
 require_once __DIR__ . '/../utils/response.php';
 require_once __DIR__ . '/../utils/validation.php';
 require_once __DIR__ . '/../utils/auth.php';
+require_once __DIR__ . '/../utils/agora_token.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     json_error('Method not allowed, use POST', 405);
@@ -80,11 +81,21 @@ $zegoAppSign     = defined('ZEGO_APP_SIGN') ? ZEGO_APP_SIGN : (getenv('ZEGO_APP_
 
 $expireSeconds   = 3600 * 24; // 24 hours
 $expireTimestamp = time() + $expireSeconds;
+$agoraRole       = ($role === 'publisher') ? 1 : 2; // 1: Broadcaster, 2: Audience
 
-// Generate simulated / standard token payload
-// In production with Agora RTC dynamic token generator, builder class can be invoked here.
-// For ZegoCloud, UserID and RoomID are used with AppSign or ServerToken.
-$token = hash_hmac('sha256', "{$channelName}:{$userId}:{$role}:{$expireTimestamp}", $agoraAppCert ?: 'smartlive_secret_key');
+if ($provider === 'agora') {
+    $token = agora_build_rtc_token(
+        $agoraAppId,
+        $agoraAppCert,
+        $channelName,
+        $userId,
+        $agoraRole,
+        $expireSeconds,
+        $expireSeconds
+    );
+} else {
+    $token = hash_hmac('sha256', "{$channelName}:{$userId}:{$role}:{$expireTimestamp}", $agoraAppCert ?: 'smartlive_secret_key');
+}
 
 $data = [
     'provider'         => $provider,

@@ -113,7 +113,7 @@ try {
         $conn,
         (int) $user['id'],
         $totalCoins,
-        'room_gift_sent',
+        'gift_sent',
         "Sent {$quantity}x {$gift['name']} in Audio Room #{$roomId}",
         $roomId
     );
@@ -123,7 +123,7 @@ try {
         $conn,
         $receiverId,
         $totalCoins,
-        'room_gift_received',
+        'gift_received',
         "Received {$quantity}x {$gift['name']} in Audio Room #{$roomId}",
         $roomId
     );

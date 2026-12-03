@@ -12,12 +12,26 @@ require_once __DIR__ . '/../utils/response.php';
 require_once __DIR__ . '/../utils/validation.php';
 require_once __DIR__ . '/../utils/auth.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    json_error('Method not allowed, use POST', 405);
-}
-
 $conn = db();
 $account = require_admin($conn);
+
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    require_permission($account, 'hosts', 'view');
+    $res = $conn->query('
+        SELECT hs.*, h.name AS host_name
+        FROM host_salaries hs
+        LEFT JOIN hosts h ON h.id = hs.host_id
+        ORDER BY hs.id DESC
+        LIMIT 100
+    ');
+    $salaries = $res ? $res->fetch_all(MYSQLI_ASSOC) : [];
+    json_success(['salaries' => $salaries], 'Host salaries loaded');
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    json_error('Method not allowed, use GET or POST', 405);
+}
+
 require_permission($account, 'hosts', 'edit');
 
 $hostId = (int) field('host_id', 0);
